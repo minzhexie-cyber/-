@@ -1,0 +1,200 @@
+{
+  "meta": {
+    "name": "團結同盟 Together Class",
+    "description": "國中班級經營 × 人際衝突合作遊戲 × 團結值系統 × 五分鐘合作輪流"
+  },
+  "variables": [
+    {"name": "unityScore", "value": 50},
+    {"name": "round", "value": 1},
+    {"name": "timeLeft", "value": 300},
+    {"name": "currentScenario", "value": 1},
+    {"name": "optionAValue", "value": 0},
+    {"name": "optionBValue", "value": 0},
+    {"name": "optionCValue", "value": 0}
+  ],
+  "lists": [
+    {
+      "name": "scenarioList",
+      "items": [
+        "小組討論時，有人一直沉默，其他人開始不耐煩。",
+        "兩位同學搶同一個座位，吵得很大聲。",
+        "一位同學因為誤會訊息而生氣。",
+        "小組討論時有人滑手機不參與。",
+        "有人被嘲笑外表而感到難過。"
+      ]
+    },
+    {
+      "name": "optionAList",
+      "items": [
+        "主動關心他是否遇到困難。",
+        "提議用猜拳公平決定。",
+        "先問問他怎麼了。",
+        "提醒他分配到的任務。",
+        "阻止嘲笑並安慰他。"
+      ]
+    },
+    {
+      "name": "optionBList",
+      "items": [
+        "給他簡單任務讓他加入。",
+        "輪流坐，每天交換。",
+        "澄清事情經過。",
+        "先讓他休息一下再加入。",
+        "轉移話題但不處理。"
+      ]
+    },
+    {
+      "name": "optionCList",
+      "items": [
+        "忽略他。",
+        "加入吵架。",
+        "不耐煩地說『那又怎樣』。",
+        "放生他。",
+        "一起笑他。"
+      ]
+    },
+    {
+      "name": "scoreAList",
+      "items": ["10","8","10","7","12"]
+    },
+    {
+      "name": "scoreBList",
+      "items": ["6","10","7","5","0"]
+    },
+    {
+      "name": "scoreCList",
+      "items": ["-4","-6","-8","-5","-12"]
+    }
+  ],
+  "screens": [
+    {
+      "id": "startScreen",
+      "name": "開始畫面",
+      "elements": [
+        {"type": "label", "id": "title", "text": "團結同盟 Together Class"},
+        {"type": "button", "id": "btnStart", "text": "開始遊戲"}
+      ],
+      "events": [
+        {
+          "trigger": "btnStart.click",
+          "actions": [
+            {"type": "setVar", "name": "unityScore", "value": 50},
+            {"type": "setVar", "name": "round", "value": 1},
+            {"type": "setVar", "name": "timeLeft", "value": 300},
+            {"type": "callFunction", "name": "showScenario"},
+            {"type": "startTimer", "interval": 1000, "function": "countdown"},
+            {"type": "goto", "screen": "gameScreen"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gameScreen",
+      "name": "遊戲畫面",
+      "elements": [
+        {"type": "label", "id": "scenarioText", "text": ""},
+        {"type": "button", "id": "btnA", "text": "A"},
+        {"type": "button", "id": "btnB", "text": "B"},
+        {"type": "button", "id": "btnC", "text": "C"},
+        {"type": "label", "id": "scoreLabel", "text": "團結值：0"},
+        {"type": "label", "id": "timerLabel", "text": "剩餘時間：300秒"}
+      ],
+      "events": [
+        {
+          "trigger": "btnA.click",
+          "actions": [
+            {"type": "changeVar", "name": "unityScore", "valueVar": "optionAValue"},
+            {"type": "callFunction", "name": "nextRound"}
+          ]
+        },
+        {
+          "trigger": "btnB.click",
+          "actions": [
+            {"type": "changeVar", "name": "unityScore", "valueVar": "optionBValue"},
+            {"type": "callFunction", "name": "nextRound"}
+          ]
+        },
+        {
+          "trigger": "btnC.click",
+          "actions": [
+            {"type": "changeVar", "name": "unityScore", "valueVar": "optionCValue"},
+            {"type": "callFunction", "name": "nextRound"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "endScreen",
+      "name": "結局畫面",
+      "elements": [
+        {"type": "label", "id": "resultText", "text": ""},
+        {"type": "button", "id": "btnRestart", "text": "再玩一次"}
+      ],
+      "events": [
+        {
+          "trigger": "btnRestart.click",
+          "actions": [{"type": "goto", "screen": "startScreen"}]
+        }
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "name": "countdown",
+      "actions": [
+        {"type": "changeVar", "name": "timeLeft", "value": -1},
+        {"type": "updateLabel", "id": "timerLabel", "text": "剩餘時間：" , "textVar": "timeLeft"},
+        {
+          "type": "if",
+          "condition": {"op": "<=", "leftVar": "timeLeft", "right": 0},
+          "then": [{"type": "callFunction", "name": "endGame"}]
+        }
+      ]
+    },
+    {
+      "name": "showScenario",
+      "actions": [
+        {"type": "setVar", "name": "currentScenario", "valueVar": "round"},
+        {"type": "updateLabelFromList", "id": "scenarioText", "list": "scenarioList", "indexVar": "currentScenario"},
+        {"type": "updateButtonTextFromList", "id": "btnA", "list": "optionAList", "indexVar": "currentScenario"},
+        {"type": "updateButtonTextFromList", "id": "btnB", "list": "optionBList", "indexVar": "currentScenario"},
+        {"type": "updateButtonTextFromList", "id": "btnC", "list": "optionCList", "indexVar": "currentScenario"},
+        {"type": "setVarFromList", "var": "optionAValue", "list": "scoreAList", "indexVar": "currentScenario"},
+        {"type": "setVarFromList", "var": "optionBValue", "list": "scoreBList", "indexVar": "currentScenario"},
+        {"type": "setVarFromList", "var": "optionCValue", "list": "scoreCList", "indexVar": "currentScenario"}
+      ]
+    },
+    {
+      "name": "nextRound",
+      "actions": [
+        {"type": "changeVar", "name": "round", "value": 1},
+        {
+          "type": "if",
+          "condition": {"op": ">", "leftVar": "round", "right": 5},
+          "then": [{"type": "callFunction", "name": "endGame"}],
+          "else": [{"type": "callFunction", "name": "showScenario"}]
+        }
+      ]
+    },
+    {
+      "name": "endGame",
+      "actions": [
+        {"type": "stopTimer", "function": "countdown"},
+        {
+          "type": "if",
+          "condition": {"op": ">=", "leftVar": "unityScore", "right": 80},
+          "then": [{"type": "updateLabel", "id": "resultText", "text": "超級團結！💖"}],
+          "else": [
+            {
+              "type": "if",
+              "condition": {"op": ">=", "leftVar": "unityScore", "right": 60},
+              "then": [{"type": "updateLabel", "id": "resultText", "text": "普通團結 😊"}],
+              "else": [{"type": "updateLabel", "id": "resultText", "text": "需要努力 😢"}]
+            }
+          ]
+        },
+        {"type": "goto", "screen": "endScreen"}
+      ]
+    }
+  ]
+}
